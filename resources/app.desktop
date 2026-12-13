@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Cosmic Krust
+Comment=A Kafka desktop client built with Rust, GTK4, and libadwaita.
+Type=Application
+Icon=dev.baldi.KRust
+Exec=cosmic-krust %F
+Terminal=false
+StartupNotify=true
+Categories=COSMIC
+Keywords=COSMIC
+MimeType=

@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#![windows_subsystem = "windows"]
+
+mod app;
+mod backend;
+mod i18n;
+mod ui;
+
+use tracing::*;
+use tracing_subscriber::filter;
+use tracing_subscriber::prelude::*;
+use tracing_subscriber::EnvFilter;
+use tracing_tree::HierarchicalLayer;
+
+fn main() -> cosmic::iced::Result {
+    // Get the system's preferred languages.
+    let requested_languages = i18n_embed::DesktopLanguageRequester::requested_languages();
+
+    // Enable localizations to be applied.
+    i18n::init(&requested_languages);
+
+    // Trace our own crate; honor RUST_LOG for everything else.
+    let filter = filter::Targets::new().with_target("cosmic_krust", Level::TRACE);
+    tracing_subscriber::registry()
+        .with(HierarchicalLayer::new(2))
+        .with(EnvFilter::from_default_env())
+        .with(filter)
+        .init();
+
+    info!("starting cosmic-krust v{}", backend::VERSION);
+
+    // Window geometry persisted from the previous run.
+    let state = backend::config::State::read().unwrap_or_default();
+    let settings = cosmic::app::Settings::default()
+        .size(cosmic::iced::Size::new(state.width as f32, state.height as f32))
+        .size_limits(
+            cosmic::iced::Limits::NONE
+                .min_width(360.0)
+                .min_height(180.0),
+        );
+
+    // Initialize the database before the UI starts.
+    let mut repository = backend::repository::Repository::new();
+    repository
+        .init()
+        .expect("unable to initialize database");
+
+    // Starts the application's event loop with the persisted window state as flags.
+    cosmic::app::run::<app::AppModel>(settings, state)
+}
