@@ -29,7 +29,6 @@ thiserror = "2.0.18"
 chrono = { version = "0.4.45", features = ["serde"] }
 chrono-tz = { version = "0.10.4", features = ["filter-by-regex"] }
 strum = { version = "0.26.2", features = ["derive"] }
-rdkafka = { version = "0.40.0", features = ["cmake-build", "gssapi", "ssl"] }
 csv = "1.3.1"
 uuid = { version = "1.8.0", features = ["v4", "fast-rng", "macro-diagnostics"] }
 humansize = "2.1.3"
@@ -41,10 +40,11 @@ rusqlite_migration = "2.5.0"
 humanize-duration = "0.0.7"
 rand = "0.8.6"
 time = "0.3.55"
-zbus = { version = "6", default-features = false }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+rdkafka = { version = "0.40.0", features = ["cmake-build", "gssapi", "ssl"] }
 [target.'cfg(target_os = "windows")'.dependencies]
-sasl2-sys = { version = "0.1.20", features = ["openssl-vendored"] }
+rdkafka = { version = "0.40.0", features = ["cmake-build", "ssl-vendored"] }
 
 [build-dependencies]
 xdgen = "0.1"
@@ -53,6 +53,7 @@ xdgen = "0.1"
 git = "https://github.com/pop-os/libcosmic.git"
 # See https://github.com/pop-os/libcosmic/blob/master/Cargo.toml for available features.
 # Remove features if not needed.
+#default-features = false
 features = [
     # About widget for the app
     "about",
@@ -61,11 +62,7 @@ features = [
     # GPU-accelerated rendering
     "wgpu",
     # xdg portal dialogs on Linux
-    "xdg-portal",
-    # Winit
-    "winit",
-    # Windows / MacOS
-    "single-instance",
+    "xdg-portal"
 ]
 
 [dependencies.cosmic-syntax-theme]
