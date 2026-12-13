@@ -143,7 +143,7 @@ jobs:
         include:
           - artifact: windows
             artifact_name: |
-              echo "ARTIFACT_NAME=halloy-nightly-installer.exe" >> "$GITHUB_ENV"
+              echo "ARTIFACT_NAME=krust-nightly-installer.exe" >> "$GITHUB_ENV"
             asset_type: application/x-dosexec
           - artifact: linux
             artifact_name: |
