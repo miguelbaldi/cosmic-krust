@@ -1,6 +1,6 @@
 #define AppName "KRust"
 #define AppPublisher "baldi.dev"
-#define AppExeName "krust.exe"
+#define AppExeName "cosmic-krust.exe"
 #define AppId "{{F7B7A656-B317-47B6-B925-1F55F8B890B3}"
 #define AppURL "https://github.com/miguelbaldi/cosmic-krust"
 #define AppVersion GetEnv("KRUST_VERSION")
