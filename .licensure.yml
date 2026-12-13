@@ -20,7 +20,8 @@ excludes:
   - docker-*.yml
   - data
   - setup.iss
-  - .*\.(md|rst|txt|iss|desktop|svg|toml)
+  - .*\.(md|rst|txt|iss|desktop|svg|toml|xml|ftl|just)
+  - justfile
 change_in_place: true
 
 licenses:
