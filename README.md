@@ -1,6 +1,36 @@
 # Cosmic Krust
 
-A Kafka desktop client built with Rust, GTK4, and libadwaita.
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
+A Kafka desktop client built with Rust and libcosmic.
+
+Cosmic Krust is a port of [KRust](https://github.com/miguelbaldi/krust) — the GTK4/libadwaita Kafka client — to the [libcosmic](https://github.com/pop-os/libcosmic) toolkit of the COSMIC desktop.
+
+## Features
+
+- **Connections**: multiple Kafka connections with per-connection colors, SASL PLAINTEXT authentication, and configurable timeouts
+- **Topics**: browse, create, delete, and refresh topics, with favourites, live search filtering, and one tab per connection
+- **Messages**: fetch live from the broker or read from the local SQLite cache, with pagination, sorting, and search across values and headers
+- **Message viewer**: inspect values (JSON payloads are pretty-printed) and headers; copy or resend selections
+- **Sending**: send single or multiple messages with keys, headers, and partition choices
+- **Caching**: per-topic cache settings (fetch mode, page size), a cache manager with disk usage, and one-click cache cleanup
+- **Background tasks**: long-running operations report progress and can be cancelled from the task manager
+- **COSMIC integration**: single-instance, GPU-accelerated rendering, and portal-based file pickers
+
+## Data
+
+Connections, topic caches, favourites, and settings live in `~/.local/share/KRust`, shared with KRust — existing data carries over.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| -------- | ------ |
+| `Ctrl+E` | Settings |
+| `Ctrl+N` | Add connection |
+| `Ctrl+H` | About |
+| `Ctrl+M` | Cache manager |
+| `Ctrl+,` | Keyboard shortcuts |
+| `Ctrl+Q` | Quit |
 
 ## Installation
 
@@ -13,6 +43,7 @@ A [justfile](./justfile) is included by default for the [casey/just][just] comma
 - `just build-vendored` compiles with vendored dependencies from that tarball
 - `just check` runs clippy on the project to check for linter warnings
 - `just check-json` can be used by IDEs that support LSP
+- `just test` runs the project's tests
 
 ## Translators
 
@@ -33,6 +64,14 @@ It is recommended to build a source tarball with the vendored dependencies, whic
 ## Developers
 
 Developers should install [rustup][rustup] and configure their editor to use [rust-analyzer][rust-analyzer].
+
+License headers are managed with `licensure` (see [.licensure.yml](./.licensure.yml)); run `licensure --check --project` to verify them.
+
+## License
+
+Cosmic Krust is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+See [COPYING](./COPYING) for the full license text.
 
 [fluent]: https://projectfluent.org/
 [fluent-guide]: https://projectfluent.org/fluent/guide/hello.html
