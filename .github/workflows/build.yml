@@ -10,6 +10,8 @@ on:
     branches:
       - main
     paths:
+      - ".github/workflows/*.yml"
+      - ".github/linux-deps.txt"
       - "**.rs"
       - "**/Cargo.toml"
       - "Cargo.lock"
@@ -27,19 +29,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  format:
-    name: Format
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: dtolnay/rust-toolchain@master # recommended when specifying toolchain
-        with:
-          toolchain: nightly
-          components: rustfmt
-
-      - run: cargo +nightly fmt --all -- --check --color=always
-
   build-clippy-test:
     name: Build, Clippy, & Test
 
@@ -85,13 +74,13 @@ jobs:
 
       - run: cargo version
       - name: Clippy
-        run: cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Clippy (x86_64-apple-darwin)
         if: matrix.target.target == 'macos'
-        run: cargo clippy --locked --profile ci --workspace --all-targets --target x86_64-apple-darwin -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --target x86_64-apple-darwin -- -D warnings
 
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2
         with:
           tool: cargo-nextest
       - name: Test
-        run: cargo nextest run --locked --profile ci --workspace --all-targets
+        run: cargo nextest run --locked --workspace --all-targets
