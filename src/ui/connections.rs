@@ -1,4 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2024, Miguel A. Baldi Hörlle <miguel@baldi.dev>. All rights reserved. Use of
+// this source code is governed by the GPL-3.0 license that can be
+// found in the COPYING file.
 
 //! Connection rows in the sidebar, a libcosmic port of krust's connection
 //! list: color swatch, name, connect toggler, and edit/delete actions.

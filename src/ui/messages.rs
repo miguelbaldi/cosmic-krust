@@ -1,4 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2024, Miguel A. Baldi Hörlle <miguel@baldi.dev>. All rights reserved. Use of
+// this source code is governed by the GPL-3.0 license that can be
+// found in the COPYING file.
 
 //! Messages page: a tab bar with one tab per open topic, a messages table, a
 //! message viewer, and a contextual toolbar + pagination. Port of krust's
