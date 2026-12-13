@@ -8,7 +8,7 @@ on:
       - "Cargo.lock"
   push:
     branches:
-      - main
+      - "*"
     paths:
       - ".github/workflows/*.yml"
       - ".github/linux-deps.txt"
