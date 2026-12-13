@@ -131,6 +131,7 @@ fn shortcut_label(action: &MenuAction) -> String {
         MenuAction::CacheManager => fl!("cache-manager"),
         MenuAction::Shortcuts => fl!("keyboard"),
         MenuAction::About => fl!("about"),
+        MenuAction::CopyViewerValue => fl!("copy"),
         MenuAction::Quit => fl!("quit"),
     }
 }

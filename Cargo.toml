@@ -63,6 +63,16 @@ features = [
     "xdg-portal"
 ]
 
+[dependencies.cosmic-syntax-theme]
+git = "https://github.com/pop-os/cosmic-syntax-theme.git"
+
+[dependencies.cosmic-text]
+version = "0.19"
+features = ["syntect"]
+
+[dependencies.two-face]
+version = "0.4"
+
 # Uncomment to test a locally-cloned libcosmic
 # [patch.'https://github.com/pop-os/libcosmic']
 # libcosmic = { path = "../libcosmic" }

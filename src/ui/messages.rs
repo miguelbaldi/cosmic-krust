@@ -8,6 +8,7 @@
 
 use std::borrow::Cow;
 use std::cmp::Ordering;
+use std::sync::Mutex;
 
 use cosmic::iced::{
     Alignment, Border, Length,
@@ -16,6 +17,7 @@ use cosmic::iced::{
 };
 use cosmic::widget::{self, icon, segmented_button};
 use cosmic::Element;
+use cosmic_text::SyntaxEditor;
 use tokio_util::sync::CancellationToken;
 
 use crate::app::Message;
@@ -26,6 +28,7 @@ use crate::backend::repository::{
 use crate::backend::worker::MessagesMode;
 use crate::fl;
 use crate::ui::message_viewer::{self, ViewerMode};
+use crate::ui::text_box;
 
 /// Page sizes available for cached topics. The cache settings store the
 /// *index* of the current page size, not the size itself.
@@ -325,6 +328,10 @@ pub struct MessagesTabState {
     pub viewer: Option<MessageRow>,
     /// Viewer segmented control (Value / Header).
     pub viewer_tabs: segmented_button::SingleSelectModel,
+    /// The viewer's syntax-highlighted value editor.
+    pub viewer_editor: Mutex<SyntaxEditor<'static, 'static>>,
+    /// The viewer's search query (Value mode).
+    pub viewer_search: String,
 }
 
 impl MessagesTabState {
@@ -385,6 +392,8 @@ impl MessagesTabState {
             timestamp_formatter: formatter.to_string(),
             viewer: None,
             viewer_tabs,
+            viewer_editor: Mutex::new(text_box::new_viewer_editor()),
+            viewer_search: String::new(),
         }
     }
 

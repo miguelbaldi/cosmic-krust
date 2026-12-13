@@ -18,6 +18,7 @@ use cosmic::widget::context_drawer;
 use cosmic::widget::menu::action::MenuAction as _;
 use cosmic::widget::menu::key_bind::Modifier;
 use cosmic::widget::{self, about::About, icon, menu, nav_bar, segmented_button, table};
+use cosmic_text::Edit as _;
 
 use rdkafka::error::KafkaError;
 
@@ -39,10 +40,12 @@ use crate::ui::connection_dialog::{self, ConnectionForm, ConnectionFormMessage};
 use crate::ui::connections;
 use crate::ui::create_topic_dialog::{self, CreateTopicForm, CreateTopicFormMessage};
 use crate::ui::dialogs::{ConfirmAction, DialogKind};
+use crate::ui::message_viewer;
 use crate::ui::messages::{
     self, CopyFormat, MessageCategory, MessageRow, MessagesTabKey, MessagesTabState,
     AVAILABLE_PAGE_SIZES,
 };
+use crate::ui::text_box;
 use crate::ui::cache_manager_dialog::{
     self, CacheCategory, CacheManagerData, CacheManagerState,
 };
@@ -246,8 +249,15 @@ pub enum Message {
     },
     /// The viewer segmented control changed.
     MessagesViewerMode(segmented_button::Entity),
+    /// The viewer search query changed.
+    MessagesViewerSearch(String),
+    /// Search for the next match of the viewer search query.
+    MessagesViewerSearchNext,
     /// Copy the viewer headers to the clipboard.
     MessagesViewerCopyHeaders,
+    /// Copy the viewer's selected value, or the whole value when nothing is
+    /// selected, to the clipboard.
+    MessagesViewerCopyValue,
     /// Copy the selected messages to the clipboard in `format`.
     MessagesCopy(CopyFormat),
     /// Resend the selected messages to the broker (with or without keys).
@@ -846,6 +856,9 @@ impl cosmic::Application for AppModel {
                     } else {
                         state.selected.push(index);
                         state.viewer = state.list_content.get(index).cloned();
+                        if let Some(row) = state.viewer.as_ref() {
+                            text_box::set_content(&state.viewer_editor, &row.message.value);
+                        }
                     }
                 }
             }
@@ -1113,6 +1126,18 @@ impl cosmic::Application for AppModel {
                 }
             }
 
+            Message::MessagesViewerSearch(query) => {
+                if let Some(state) = self.active_messages_state_mut() {
+                    state.viewer_search = query;
+                }
+            }
+
+            Message::MessagesViewerSearchNext => {
+                if let Some(state) = self.active_messages_state() {
+                    message_viewer::search_next(&state.viewer_editor, &state.viewer_search);
+                }
+            }
+
             Message::MessagesViewerCopyHeaders => {
                 let text = self
                     .active_messages_state()
@@ -1133,6 +1158,35 @@ impl cosmic::Application for AppModel {
                         cosmic::iced::clipboard::write(text),
                     ]);
                 }
+            }
+
+            Message::MessagesViewerCopyValue => {
+                let Some(state) = self.active_messages_state() else {
+                    return Task::none();
+                };
+                let text = {
+                    let editor = state.viewer_editor.lock().unwrap();
+                    editor
+                        .copy_selection()
+                        .filter(|selection| !selection.is_empty())
+                        .unwrap_or_else(|| {
+                            editor.with_buffer(|buffer| {
+                                buffer
+                                    .lines
+                                    .iter()
+                                    .map(|line| line.text())
+                                    .collect::<Vec<_>>()
+                                    .join("\n")
+                            })
+                        })
+                };
+                if text.is_empty() {
+                    return Task::none();
+                }
+                return Task::batch([
+                    self.status_stop(Some(fl!("copied")), None),
+                    cosmic::iced::clipboard::write(text),
+                ]);
             }
 
             Message::MessagesCopy(format) => {
@@ -2506,6 +2560,7 @@ pub enum MenuAction {
     AddConnection,
     CacheManager,
     Shortcuts,
+    CopyViewerValue,
     Quit,
 }
 
@@ -2521,6 +2576,7 @@ impl menu::action::MenuAction for MenuAction {
             }
             MenuAction::CacheManager => Message::CacheManagerOpen,
             MenuAction::Shortcuts => Message::OpenDialog(DialogKind::Shortcuts),
+            MenuAction::CopyViewerValue => Message::MessagesViewerCopyValue,
             MenuAction::Quit => Message::Quit,
         }
     }
