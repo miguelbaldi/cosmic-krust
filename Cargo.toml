@@ -61,8 +61,10 @@ features = [
     "single-instance",
     # GPU-accelerated rendering
     "wgpu",
-    # xdg portal dialogs on Linux
-    "xdg-portal"
+    # Native file dialogs: xdg-portal backend on Linux, native dialogs
+    # (IFileDialog/NSOpenPanel) on Windows/macOS. Mutually exclusive with
+    # the xdg-portal feature, which is unix-only and blocks Windows builds.
+    "rfd"
 ]
 
 [dependencies.cosmic-syntax-theme]
