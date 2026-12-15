@@ -17,6 +17,7 @@ use cosmic::prelude::*;
 use cosmic::widget::context_drawer;
 use cosmic::widget::menu::action::MenuAction as _;
 use cosmic::widget::menu::key_bind::Modifier;
+use cosmic::widget::Widget as _;
 use cosmic::widget::{self, about::About, icon, menu, nav_bar, segmented_button, table};
 use cosmic_text::Edit as _;
 
@@ -1643,9 +1644,18 @@ impl AppModel {
             return widget::text(fl!("page-topics")).into();
         };
 
-        let tab_bar = widget::tab_bar::horizontal(&self.topics_tabs)
+        let mut tab_bar = widget::tab_bar::horizontal(&self.topics_tabs)
             .on_activate(Message::TopicsTabActivate)
             .on_close(Message::TopicsTabClose);
+        // A stable, distinct id keeps iced from position-matching this tab
+        // bar's tree state with the messages page's tab bar (same tree
+        // position, different model). Sharing one state across two models
+        // desynchronizes libcosmic's version-keyed paragraph/text-hash maps
+        // — slotmap silently drops entities whose version is older than the
+        // slot's — and its draw then panics with "invalid SecondaryMap key
+        // used" once the versions diverge (e.g. after a tab is closed and
+        // reopened, bumping its slot version).
+        tab_bar.set_id(widget::Id::new("krust-topics-tab-bar"));
 
         widget::column::with_capacity(2)
             .push(tab_bar)
@@ -1674,9 +1684,12 @@ impl AppModel {
             return widget::text(fl!("page-messages")).into();
         };
 
-        let tab_bar = widget::tab_bar::horizontal(&self.messages_tabs)
+        let mut tab_bar = widget::tab_bar::horizontal(&self.messages_tabs)
             .on_activate(Message::MessagesTabActivate)
             .on_close(Message::MessagesTabClose);
+        // See view_topics: a distinct id prevents sharing tree state (and
+        // its version-keyed maps) with the topics page's tab bar.
+        tab_bar.set_id(widget::Id::new("krust-messages-tab-bar"));
 
         widget::column::with_capacity(2)
             .push(tab_bar)
