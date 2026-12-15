@@ -1876,8 +1876,10 @@ impl AppModel {
         let token = CancellationToken::new();
         state.token = token.clone();
 
-        // Normalise the mode (a cached refresh is one-shot).
-        let mode = match state.mode {
+        // The refresh flag is one-shot: the request consumes it and the
+        // stored mode resets to a plain cached read (krust semantics).
+        let mode = state.mode;
+        state.mode = match state.mode {
             MessagesMode::Live => MessagesMode::Live,
             MessagesMode::Cached { .. } => MessagesMode::Cached { refresh: false },
         };
