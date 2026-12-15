@@ -144,8 +144,6 @@ pub enum Message {
     ConfirmAction(ConfirmAction),
     /// A topics tab was activated.
     TopicsTabActivate(segmented_button::Entity),
-    /// The close button of a topics tab was pressed.
-    TopicsTabClose(segmented_button::Entity),
     /// A topics table row was clicked.
     TopicsItemSelect(table::Entity),
     /// A topics row was double-clicked.
@@ -660,7 +658,8 @@ impl cosmic::Application for AppModel {
                     let refresh = self.refresh_topics(id);
                     return cosmic::task::batch(vec![title, refresh]);
                 }
-                self.close_topics_tab(id);
+                self.connected.retain(|&x| x != id);
+                self.close_connection_tabs(id);
             }
 
             Message::ConnectionForm(message) => return self.on_connection_form(message),
@@ -671,7 +670,7 @@ impl cosmic::Application for AppModel {
                     Ok(_) => {
                         self.connections.retain(|c| c.id != Some(id));
                         self.connected.retain(|&x| x != id);
-                        self.close_topics_tab(id);
+                        self.close_connection_tabs(id);
                         self.dialog = None;
                     }
                     Err(err) => {
@@ -688,12 +687,6 @@ impl cosmic::Application for AppModel {
 
             Message::TopicsTabActivate(entity) => {
                 self.topics_tabs.activate(entity);
-            }
-
-            Message::TopicsTabClose(entity) => {
-                if let Some(id) = self.topics_tabs.data::<isize>(entity).copied() {
-                    self.close_topics_tab(id);
-                }
             }
 
             Message::TopicsItemSelect(entity) => {
@@ -803,7 +796,7 @@ impl cosmic::Application for AppModel {
                 );
                 self.dialog = Some(DialogKind::Error(message));
                 if disconnect {
-                    self.close_topics_tab(connection_id);
+                    self.close_connection_tabs(connection_id);
                     self.connected.retain(|&x| x != connection_id);
                 }
                 return hide;
@@ -1645,8 +1638,7 @@ impl AppModel {
         };
 
         let mut tab_bar = widget::tab_bar::horizontal(&self.topics_tabs)
-            .on_activate(Message::TopicsTabActivate)
-            .on_close(Message::TopicsTabClose);
+            .on_activate(Message::TopicsTabActivate);
         // A stable, distinct id keeps iced from position-matching this tab
         // bar's tree state with the messages page's tab bar (same tree
         // position, different model). Sharing one state across two models
@@ -1734,7 +1726,9 @@ impl AppModel {
             .find(|connection| connection.id == Some(id))
             .map(|connection| connection.name.clone())
             .unwrap_or_default();
-        self.topics_tabs.insert().text(name).closable().data(id).activate();
+        // Not closable: topics tabs mirror the connection state and close
+        // only on disconnect, so the tab bar never desyncs from `connected`.
+        self.topics_tabs.insert().text(name).data(id).activate();
         self.topics_states.insert(id, TopicsTabState::new());
     }
 
@@ -1748,6 +1742,30 @@ impl AppModel {
             self.topics_tabs.remove(entity);
         }
         self.topics_states.remove(&id);
+        // Removing the active tab leaves no selection (libcosmic does not
+        // auto-activate); pick the first remaining tab so the bar stays
+        // visible while other connections are still connected.
+        if self.topics_tabs.active_data::<isize>().is_none() {
+            let next = self.topics_tabs.iter().next();
+            if let Some(next) = next {
+                self.topics_tabs.activate(next);
+            }
+        }
+    }
+
+    /// Close every tab (topics and messages) belonging to a connection.
+    fn close_connection_tabs(&mut self, id: isize) {
+        self.close_topics_tab(id);
+        let keys: Vec<(isize, String)> = self
+            .messages_tabs
+            .iter()
+            .filter_map(|entity| self.messages_tabs.data::<MessagesTabKey>(entity))
+            .filter(|key| key.connection_id == id)
+            .map(|key| (key.connection_id, key.topic_name.clone()))
+            .collect();
+        for key in keys {
+            self.close_messages_tab(key);
+        }
     }
 
     /// The (connection id, topic name) key of the active messages tab, if any.
@@ -1860,6 +1878,15 @@ impl AppModel {
             self.messages_tabs.remove(entity);
         }
         self.messages_states.remove(&key);
+        // Removing the active tab leaves no selection (libcosmic does not
+        // auto-activate); pick the first remaining tab so the bar stays
+        // visible while other topics are still open.
+        if self.messages_tabs.active_data::<MessagesTabKey>().is_none() {
+            let next = self.messages_tabs.iter().next();
+            if let Some(next) = next {
+                self.messages_tabs.activate(next);
+            }
+        }
         if was_active {
             self.refresh_active_messages();
         }
